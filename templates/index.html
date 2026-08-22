@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · AI Customer Churn Prediction{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Predict customer churn using Decision Tree Machine Learning{% endblock %}
+
+{% block content %}
+{% if not model_ready %}
+<div class="banner">
+  No trained model / dataset found yet. Run <code>python generate_sample_data.py</code> (optional sample data) then <code>python train_model.py</code> in the project root, and reload this page.
+</div>
+{% else %}
+
+<div class="grid grid-4">
+  <div class="card stat-card">
+    <div class="stat-icon icon-blue">👥</div>
+    <div class="stat-value">{{ stats.total_customers }}</div>
+    <div class="stat-label">Total Customers</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-amber">⚠</div>
+    <div class="stat-value">{{ stats.churned_customers }}</div>
+    <div class="stat-label">Churned Customers</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-teal">✓</div>
+    <div class="stat-value">{{ stats.non_churned_customers }}</div>
+    <div class="stat-label">Retained Customers</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-yellow">%</div>
+    <div class="stat-value">{{ stats.churn_rate }}%</div>
+    <div class="stat-label">Overall Churn Rate</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px;">
+  <div class="card stat-card">
+    <div class="stat-icon icon-amber">◆</div>
+    <div class="stat-value">{{ stats.high_risk_customers }}</div>
+    <div class="stat-label">High-Risk Customers (model probability ≥ 60%)</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-blue">◎</div>
+    <div class="stat-value">{{ metrics.accuracy is not none and (metrics.accuracy * 100) | round(1) or "—" }}%</div>
+    <div class="stat-label">Decision Tree Model Accuracy (held-out test set)</div>
+  </div>
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">01</span> Churn Overview</h2>
+<div class="grid grid-2">
+  <div class="card">
+    <p class="card-title">Churn vs No Churn</p>
+    <p class="card-subtitle">Distribution across the full customer dataset</p>
+    <div class="chart-wrap"><canvas id="chartChurnOverview"></canvas></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Churn Rate by Contract Type</p>
+    <p class="card-subtitle">Month-to-month customers churn at the highest rate</p>
+    <div class="chart-wrap"><canvas id="chartByContract"></canvas></div>
+  </div>
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">02</span> Risk Drivers</h2>
+<div class="grid grid-2">
+  <div class="card">
+    <p class="card-title">Churn Rate by Tenure</p>
+    <p class="card-subtitle">Newer customers are the highest-risk segment</p>
+    <div class="chart-wrap"><canvas id="chartByTenure"></canvas></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Churn Rate by Monthly Charges</p>
+    <p class="card-subtitle">Higher bills correlate with higher churn</p>
+    <div class="chart-wrap"><canvas id="chartByCharges"></canvas></div>
+  </div>
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">03</span> About This Project</h2>
+<div class="card">
+  <p class="card-title">Predictive Customer Churn Analysis Using Decision Trees and Inductive Learning</p>
+  <div class="about-grid">
+    <div class="about-item">
+      <span class="eyebrow">Problem</span>
+      <p>Businesses find it difficult to identify customers who are likely to leave before it happens.</p>
+    </div>
+    <div class="about-item">
+      <span class="eyebrow">Solution</span>
+      <p>A machine-learning system predicts customer churn based on historical customer information.</p>
+    </div>
+    <div class="about-item">
+      <span class="eyebrow">AI Technique</span>
+      <p>Decision Tree classification, an inductive learning method that generalizes rules from labeled examples.</p>
+    </div>
+    <div class="about-item">
+      <span class="eyebrow">Output</span>
+      <p>A Churn / No Churn prediction with an estimated probability and risk level for each customer.</p>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if model_ready %}
+<script id="dashboard-data" type="application/json">{{ stats | tojson }}</script>
+<script>
+  window.__DASHBOARD_STATS__ = JSON.parse(document.getElementById('dashboard-data').textContent);
+</script>
+<script src="{{ url_for('static', filename='js/dashboard-charts.js') }}"></script>
+{% endif %}
+{% endblock %}

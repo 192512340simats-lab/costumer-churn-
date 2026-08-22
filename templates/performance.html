@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Model Performance · AI Customer Churn Prediction{% endblock %}
+{% block page_title %}Model Performance{% endblock %}
+{% block page_subtitle %}Real metrics computed on a held-out test split{% endblock %}
+
+{% block content %}
+{% if not model_ready %}
+<div class="banner">
+  No trained model metrics found yet. Run <code>python train_model.py</code> in the project root and reload this page.
+</div>
+{% else %}
+
+<div class="grid grid-4">
+  <div class="card stat-card">
+    <div class="stat-icon icon-blue">◎</div>
+    <div class="stat-value">{{ (metrics.accuracy * 100) | round(2) }}%</div>
+    <div class="stat-label">Accuracy</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-teal">◎</div>
+    <div class="stat-value">{{ (metrics.precision * 100) | round(2) }}%</div>
+    <div class="stat-label">Precision</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-yellow">◎</div>
+    <div class="stat-value">{{ (metrics.recall * 100) | round(2) }}%</div>
+    <div class="stat-label">Recall</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon icon-amber">◎</div>
+    <div class="stat-value">{{ (metrics.f1_score * 100) | round(2) }}%</div>
+    <div class="stat-label">F1 Score</div>
+  </div>
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">01</span> Confusion Matrix</h2>
+<div class="card">
+  <p class="card-subtitle">Evaluated on {{ metrics.test_size }} held-out test customers ({{ metrics.train_size }} used for training)</p>
+  <div class="confusion-grid">
+    <div></div>
+    <div class="cm-label">Predicted: No Churn</div>
+    <div class="cm-label">Predicted: Churn</div>
+
+    <div class="cm-label" style="writing-mode: vertical-rl; text-orientation: mixed;">Actual: No Churn</div>
+    <div class="cm-cell cm-correct"><div class="cm-value">{{ metrics.confusion_matrix.true_negative }}</div>True Negative</div>
+    <div class="cm-cell cm-wrong"><div class="cm-value">{{ metrics.confusion_matrix.false_positive }}</div>False Positive</div>
+
+    <div class="cm-label" style="writing-mode: vertical-rl; text-orientation: mixed;">Actual: Churn</div>
+    <div class="cm-cell cm-wrong"><div class="cm-value">{{ metrics.confusion_matrix.false_negative }}</div>False Negative</div>
+    <div class="cm-cell cm-correct"><div class="cm-value">{{ metrics.confusion_matrix.true_positive }}</div>True Positive</div>
+  </div>
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">02</span> Feature Importance</h2>
+<div class="card">
+  <p class="card-subtitle">Which customer attributes the Decision Tree relies on most for its splits</p>
+  {% for f in metrics.feature_importance %}
+  <div class="fi-row">
+    <div class="fi-name">{{ f.feature }}</div>
+    <div class="fi-bar-track"><div class="fi-bar-fill" style="width:{{ (f.importance * 100 / metrics.feature_importance[0].importance) | round(1) }}%"></div></div>
+    <div class="fi-value">{{ (f.importance * 100) | round(1) }}%</div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="section-heading"><span class="eyebrow">03</span> Model Details</h2>
+<div class="grid grid-3">
+  <div class="card stat-card">
+    <div class="stat-label">Model Type</div>
+    <div class="stat-value" style="font-size:18px;">{{ metrics.model_type }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Tree Depth</div>
+    <div class="stat-value">{{ metrics.tree_depth }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Leaf Nodes</div>
+    <div class="stat-value">{{ metrics.tree_leaves }}</div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

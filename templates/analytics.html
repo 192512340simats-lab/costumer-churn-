@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Analytics · AI Customer Churn Prediction{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block page_subtitle %}Deeper patterns in the customer dataset{% endblock %}
+
+{% block content %}
+{% if not model_ready %}
+<div class="banner">
+  No dataset stats found yet. Run <code>python train_model.py</code> in the project root and reload this page.
+</div>
+{% else %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <p class="card-title">Churn by Internet Service</p>
+    <p class="card-subtitle">Fiber optic customers churn at the highest rate</p>
+    <div class="chart-wrap"><canvas id="chartInternet"></canvas></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Customers by Contract Type</p>
+    <p class="card-subtitle">Base size behind each contract segment</p>
+    <div class="chart-wrap"><canvas id="chartContractSize"></canvas></div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px;">
+  <div class="card">
+    <p class="card-title">Churn Rate by Tenure Group</p>
+    <p class="card-subtitle">Risk concentrates in the first year</p>
+    <div class="chart-wrap"><canvas id="chartTenureGroup"></canvas></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Churn Rate by Monthly Charges</p>
+    <p class="card-subtitle">Billing pressure vs. likelihood to leave</p>
+    <div class="chart-wrap"><canvas id="chartChargesGroup"></canvas></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <p class="card-title">Churn vs No Churn — Full Dataset</p>
+  <p class="card-subtitle">{{ stats.total_customers }} customers total, {{ stats.churn_rate }}% churn rate</p>
+  <div class="chart-wrap short" style="max-width:420px;"><canvas id="chartOverviewSmall"></canvas></div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if model_ready %}
+<script id="analytics-data" type="application/json">{{ stats | tojson }}</script>
+<script>
+  window.__DASHBOARD_STATS__ = JSON.parse(document.getElementById('analytics-data').textContent);
+</script>
+<script src="{{ url_for('static', filename='js/analytics-charts.js') }}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/prediction_history.json
+*.log
+.DS_Store

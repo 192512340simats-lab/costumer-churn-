@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Customer Prediction · AI Customer Churn Prediction{% endblock %}
+{% block page_title %}Customer Prediction{% endblock %}
+{% block page_subtitle %}Enter customer details and run the trained Decision Tree model{% endblock %}
+
+{% block content %}
+{% if not model_ready %}
+<div class="banner">
+  No trained model found. Run <code>python generate_sample_data.py</code> then <code>python train_model.py</code> in the project root before making predictions.
+</div>
+{% else %}
+
+<div class="predict-flow">
+  <span class="step">CUSTOMER DETAILS</span><span class="arrow">→</span>
+  <span class="step">INPUT FORM</span><span class="arrow">→</span>
+  <span class="step">PREDICT CUSTOMER CHURN</span><span class="arrow">→</span>
+  <span class="step">AI DECISION TREE MODEL</span><span class="arrow">→</span>
+  <span class="step">PREDICTION RESULT</span>
+</div>
+
+<div class="predict-layout">
+  <form id="predictForm" class="card" autocomplete="off">
+
+    <div class="form-section-title">Customer Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="customerID">Customer ID</label>
+        <input type="text" id="customerID" name="customerID" placeholder="e.g. CUST-20481" value="CUST-{{ range(10000,99999) | random }}">
+      </div>
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Senior Citizen</label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="SeniorCitizen" value="0" checked><span>No</span></label>
+          <label class="radio-pill"><input type="radio" name="SeniorCitizen" value="1"><span>Yes</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Partner</label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="Partner" value="No" checked><span>No</span></label>
+          <label class="radio-pill"><input type="radio" name="Partner" value="Yes"><span>Yes</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Dependents</label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="Dependents" value="No" checked><span>No</span></label>
+          <label class="radio-pill"><input type="radio" name="Dependents" value="Yes"><span>Yes</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tenure">Tenure (months) <span id="tenureVal">12</span></label>
+        <input type="range" id="tenure" name="tenure" min="0" max="72" value="12" oninput="document.getElementById('tenureVal').textContent=this.value">
+      </div>
+    </div>
+
+    <div class="form-section-title">Service Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Phone Service</label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="PhoneService" value="Yes" checked><span>Yes</span></label>
+          <label class="radio-pill"><input type="radio" name="PhoneService" value="No"><span>No</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="MultipleLines">Multiple Lines</label>
+        <select id="MultipleLines" name="MultipleLines">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No phone service">No phone service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="InternetService">Internet Service</label>
+        <select id="InternetService" name="InternetService">
+          <option value="Fiber optic">Fiber optic</option>
+          <option value="DSL">DSL</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="OnlineSecurity">Online Security</label>
+        <select id="OnlineSecurity" name="OnlineSecurity">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="OnlineBackup">Online Backup</label>
+        <select id="OnlineBackup" name="OnlineBackup">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="DeviceProtection">Device Protection</label>
+        <select id="DeviceProtection" name="DeviceProtection">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="TechSupport">Tech Support</label>
+        <select id="TechSupport" name="TechSupport">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="StreamingTV">Streaming TV</label>
+        <select id="StreamingTV" name="StreamingTV">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="StreamingMovies">Streaming Movies</label>
+        <select id="StreamingMovies" name="StreamingMovies">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+          <option value="No internet service">No internet service</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section-title">Account &amp; Billing</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="Contract">Contract Type</label>
+        <select id="Contract" name="Contract">
+          <option value="Month-to-month">Month-to-month</option>
+          <option value="One year">One year</option>
+          <option value="Two year">Two year</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Paperless Billing</label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="PaperlessBilling" value="Yes" checked><span>Yes</span></label>
+          <label class="radio-pill"><input type="radio" name="PaperlessBilling" value="No"><span>No</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="PaymentMethod">Payment Method</label>
+        <select id="PaymentMethod" name="PaymentMethod">
+          <option value="Electronic check">Electronic check</option>
+          <option value="Mailed check">Mailed check</option>
+          <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+          <option value="Credit card (automatic)">Credit card (automatic)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="MonthlyCharges">Monthly Charges ($)</label>
+        <input type="number" id="MonthlyCharges" name="MonthlyCharges" min="0" max="200" step="0.01" value="70.00">
+      </div>
+      <div class="field full">
+        <label for="TotalCharges">Total Charges ($) <span style="font-weight:400;color:var(--text-faint)">— leave blank to auto-estimate from tenure × monthly charges</span></label>
+        <input type="number" id="TotalCharges" name="TotalCharges" min="0" step="0.01" placeholder="Auto-estimated if left blank">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-predict" id="predictBtn">
+      <span>⚡</span> PREDICT CUSTOMER CHURN
+    </button>
+  </form>
+
+  <div class="result-card empty" id="resultCard">
+    <div style="font-size:34px;">🌳</div>
+    <p class="result-explanation">Fill in the customer details and click <strong>Predict Customer Churn</strong> — the trained Decision Tree model will classify this customer as <strong>CHURN</strong> or <strong>NO CHURN</strong> in real time.</p>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if model_ready %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endif %}
+{% endblock %}

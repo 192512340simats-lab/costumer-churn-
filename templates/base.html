@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AI Customer Churn Prediction{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="6" r="3.4" fill="var(--accent-blue)"/>
+        <circle cx="9" cy="22" r="3.4" fill="var(--accent-teal)"/>
+        <circle cx="31" cy="22" r="3.4" fill="var(--accent-amber)"/>
+        <circle cx="9" cy="35" r="2.4" fill="var(--text-muted)"/>
+        <circle cx="20" cy="35" r="2.4" fill="var(--text-muted)"/>
+        <circle cx="31" cy="35" r="2.4" fill="var(--text-muted)"/>
+        <path d="M20 9.4V16M20 16L9 18.6M20 16L31 18.6M9 25.4V31.6M9 31.6L9 33M9 31.6L20 33M31 25.4V31.6M31 31.6L31 33M31 31.6L20 33" stroke="var(--border-bright)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">CHURN<span class="brand-accent">DT</span></span>
+        <span class="brand-subtitle">Decision Tree AI</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active_page == 'dashboard' }}">
+        <span class="nav-icon" data-icon="dashboard"></span> Dashboard
+      </a>
+      <a href="{{ url_for('prediction_page') }}" class="nav-link {{ 'active' if active_page == 'prediction' }}">
+        <span class="nav-icon" data-icon="predict"></span> Customer Prediction
+      </a>
+      <a href="{{ url_for('analytics_page') }}" class="nav-link {{ 'active' if active_page == 'analytics' }}">
+        <span class="nav-icon" data-icon="analytics"></span> Analytics
+      </a>
+      <a href="{{ url_for('performance_page') }}" class="nav-link {{ 'active' if active_page == 'performance' }}">
+        <span class="nav-icon" data-icon="performance"></span> Model Performance
+      </a>
+      <a href="{{ url_for('history_page') }}" class="nav-link {{ 'active' if active_page == 'history' }}">
+        <span class="nav-icon" data-icon="history"></span> Prediction History
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="model-chip">
+        <span class="dot dot-live"></span>
+        Decision Tree Classifier
+      </div>
+      <span class="sidebar-caption">Predictive Customer Churn Analysis<br>via Inductive Learning</span>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title">
+        <h1>{% block page_title %}AI Customer Churn Prediction{% endblock %}</h1>
+        <p>{% block page_subtitle %}Predict customer churn using Decision Tree Machine Learning{% endblock %}</p>
+      </div>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

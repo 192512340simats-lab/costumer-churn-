@@ -1,0 +1,40 @@
+{
+  "total_customers": 2000,
+  "churned_customers": 737,
+  "non_churned_customers": 1263,
+  "churn_rate": 36.85,
+  "high_risk_customers": 452,
+  "churn_by_contract": {
+    "Month-to-month": 51.49,
+    "One year": 26.63,
+    "Two year": 14.6
+  },
+  "churn_by_internet_service": {
+    "DSL": 33.71,
+    "Fiber optic": 47.8,
+    "No": 18.2
+  },
+  "churn_by_tenure_group": {
+    "0-12": 59.54,
+    "13-24": 38.44,
+    "25-36": 38.44,
+    "37-48": 37.98,
+    "49-60": 22.05,
+    "60+": 23.15
+  },
+  "churn_by_monthly_charges_group": {
+    "Low (<$35)": 18.2,
+    "Medium ($35-60)": 32.69,
+    "High ($60-85)": 35.15,
+    "Very High ($85+)": 46.57
+  },
+  "customers_by_contract": {
+    "Month-to-month": 1041,
+    "One year": 507,
+    "Two year": 452
+  },
+  "churn_vs_no_churn": {
+    "Churn": 737,
+    "No Churn": 1263
+  }
+}

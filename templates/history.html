@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Prediction History · AI Customer Churn Prediction{% endblock %}
+{% block page_title %}Prediction History{% endblock %}
+{% block page_subtitle %}Every prediction made in this session, most recent first{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+  <button class="btn-secondary danger" id="clearHistoryBtn" {{ 'disabled' if not history }}>Clear History</button>
+</div>
+
+<div class="card">
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date / Time</th>
+          <th>Customer ID</th>
+          <th>Prediction</th>
+          <th class="mono">Churn Probability</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in history %}
+        <tr>
+          <td class="mono">{{ row.timestamp }}</td>
+          <td>{{ row.customer_id }}</td>
+          <td>{{ row.prediction }}</td>
+          <td class="mono">{{ row.churn_probability }}%</td>
+          <td>
+            <span class="badge {{ 'high' if row.risk_level == 'HIGH' else ('medium' if row.risk_level == 'MEDIUM' else 'low') }}">{{ row.risk_level }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No predictions yet</h3>
+    <p>Head to <a href="{{ url_for('prediction_page') }}" style="color:var(--accent-blue);">Customer Prediction</a> to run your first churn prediction.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}
